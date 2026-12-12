@@ -25,7 +25,7 @@ jest.mock('./strategies', () => ({
   }
 }));
 
-const STRATEGY = '0x59db2D5A9dC316bdc8015172Cf80891d95E2D201';
+const STRATEGY = '0x77293F81F57687CAD233f50214160702a2d1aA2d';
 const SAFE = Wallet.createRandom().address;
 const signer = Wallet.createRandom();
 const VOTER = '0x537f1896541d28F4c70116EEa602b1B34Da95163';

@@ -11,7 +11,7 @@ import snapshot from './strategies';
 
 // Snapshot X oracle voting strategy deployments that score-api attests for, by chain id
 const ORACLE_STRATEGIES: Record<string, string[]> = {
-  '11155111': ['0x59db2D5A9dC316bdc8015172Cf80891d95E2D201']
+  '11155111': ['0x77293F81F57687CAD233f50214160702a2d1aA2d']
 };
 
 const MAX_PARAMS_LENGTH = 20_000;
