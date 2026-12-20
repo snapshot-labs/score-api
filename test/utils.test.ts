@@ -2,8 +2,18 @@ const originalBroviderUrl = process.env.BROVIDER_URL;
 process.env.BROVIDER_URL = 'test.brovider.url';
 
 import { createHash } from 'crypto';
-import { EMPTY_ADDRESS } from './constants';
-import { getProvider } from './helpers/provider';
+import {
+  afterAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+  mock
+} from 'bun:test';
+import { EMPTY_ADDRESS } from '../src/constants';
+import { getProvider } from '../src/helpers/provider';
+import snapshot from '../src/strategies';
 import {
   blockNumByNetwork,
   clone,
@@ -14,38 +24,28 @@ import {
   rpcError,
   rpcSuccess,
   sha256
-} from './utils';
+} from '../src/utils';
 
 // Mock only the getProvider function while keeping others
-jest.mock('./strategies', () => {
-  const originalModule = jest.requireActual('./strategies');
-  return {
-    __esModule: true,
-    default: {
-      ...originalModule.default,
-      utils: {
-        ...originalModule.default.utils,
-        getProvider: jest.fn()
-      }
-    }
-  };
-});
-jest.mock('./helpers/provider', () => ({ getProvider: jest.fn() }));
+mock.module('../src/strategies', () => ({
+  default: {
+    ...snapshot,
+    utils: { ...snapshot.utils, getProvider: jest.fn() }
+  }
+}));
+mock.module('../src/helpers/provider', () => ({ getProvider: jest.fn() }));
 
-jest.mock('crypto', () => ({
+mock.module('crypto', () => ({
   createHash: jest.fn(() => ({
     update: jest.fn(() => ({
       digest: jest.fn(() => 'mockHash')
     }))
   }))
 }));
-jest.mock('./utils', () => {
-  const originalModule = jest.requireActual('./utils');
-  return {
-    ...originalModule,
-    getCurrentBlockNum: jest.fn(originalModule.getCurrentBlockNum)
-  };
-});
+// The other exports stay the real ones
+mock.module('../src/utils', () => ({
+  getCurrentBlockNum: jest.fn(getCurrentBlockNum)
+}));
 
 describe('getCurrentBlockNum function', () => {
   beforeEach(() => {

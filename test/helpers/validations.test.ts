@@ -1,49 +1,48 @@
-import getValidations from './validations';
-import { clone } from '../utils';
+import { describe, expect, it, jest, mock } from 'bun:test';
+import getValidations from '../../src/helpers/validations';
+import { clone } from '../../src/utils';
 
-jest.mock('../strategies', () => ({
-  validations: {
-    basic: {
-      examples: [],
-      schema: {
-        $schema: 'http://json-schema.org/draft-07/schema#',
-        $ref: '#/definitions/Validation',
-        definitions: {}
+mock.module('../../src/strategies', () => ({
+  default: {
+    validations: {
+      basic: {
+        examples: [],
+        schema: {
+          $schema: 'http://json-schema.org/draft-07/schema#',
+          $ref: '#/definitions/Validation',
+          definitions: {}
+        },
+        about: '',
+        id: 'basic',
+        github: 'bonustrack',
+        version: '0.2.0',
+        title: 'Basic',
+        description: 'Use any strategy to determine if a user can vote.'
       },
-      about: '',
-      id: 'basic',
-      github: 'bonustrack',
-      version: '0.2.0',
-      title: 'Basic',
-      description: 'Use any strategy to determine if a user can vote.'
-    },
-    'passport-weighted': {
-      // Hidden validation
-      examples: [],
-      schema: {
-        $schema: 'http://json-schema.org/draft-07/schema#',
-        $ref: '#/definitions/Validation',
-        definitions: {}
-      },
-      about: '',
-      id: 'passport-weighted',
-      github: 'bonustrack',
-      version: '0.2.0',
-      title: 'Passport Weighted',
-      description: 'Use any strategy to determine if a user can vote.'
+      'passport-weighted': {
+        // Hidden validation
+        examples: [],
+        schema: {
+          $schema: 'http://json-schema.org/draft-07/schema#',
+          $ref: '#/definitions/Validation',
+          definitions: {}
+        },
+        about: '',
+        id: 'passport-weighted',
+        github: 'bonustrack',
+        version: '0.2.0',
+        title: 'Passport Weighted',
+        description: 'Use any strategy to determine if a user can vote.'
+      }
     }
   }
 }));
 
-jest.mock('../utils', () => ({
+mock.module('../../src/utils', () => ({
   clone: jest.fn(obj => obj)
 }));
 
 describe('getValidations function', () => {
-  beforeEach(() => {
-    jest.resetModules();
-  });
-
   it('should clone and transform the snapshot validations if cache is empty', async () => {
     (clone as jest.Mock).mockImplementationOnce(obj => obj);
     const validations = await getValidations();

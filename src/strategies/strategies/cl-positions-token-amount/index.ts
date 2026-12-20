@@ -164,7 +164,7 @@ export async function strategy(
       const suffix =
         source.type === 'uniswap-v3'
           ? String(data.fee)
-          : pool.deployer ?? ZERO_ADDRESS;
+          : (pool.deployer ?? ZERO_ADDRESS);
       pools[poolKey(s, data.token0, data.token1, suffix)] = {
         sqrtPriceX96: BigInt(data.state[0].toString()),
         tick: Number(data.state[1])

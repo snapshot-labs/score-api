@@ -1,18 +1,22 @@
 import { getAddress } from '@ethersproject/address';
+import { beforeEach, describe, expect, it, jest, mock } from 'bun:test';
 const mockSubgraphRequest = jest.fn();
 const mockGetVotingDelegators = jest.fn();
 const mockErc20BalanceOf = jest.fn();
-jest.mock('../../utils', () => ({
+mock.module('../../../../src/strategies/utils', () => ({
   subgraphRequest: (...args: any[]) => mockSubgraphRequest(...args),
   SNAPSHOT_SUBGRAPH_URL: { '1': 'https://mock.com' }
 }));
-jest.mock('./votingDelegations', () => ({
-  getVotingDelegators: (...args: any[]) => mockGetVotingDelegators(...args)
-}));
-jest.mock('../erc20-balance-of', () => ({
+mock.module(
+  '../../../../src/strategies/strategies/lido-voting-delegation/votingDelegations',
+  () => ({
+    getVotingDelegators: (...args: any[]) => mockGetVotingDelegators(...args)
+  })
+);
+mock.module('../../../../src/strategies/strategies/erc20-balance-of', () => ({
   strategy: (...args: any[]) => mockErc20BalanceOf(...args)
 }));
-import { strategy } from './index';
+import { strategy } from '../../../../src/strategies/strategies/lido-voting-delegation';
 
 const SPACE = 'lido-snapshot.eth';
 const NETWORK = '1';

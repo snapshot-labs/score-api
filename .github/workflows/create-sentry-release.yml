@@ -9,9 +9,10 @@ jobs:
   create-sentry-release:
     strategy:
       matrix:
-        target: ['22']
+        target: ['26']
     uses: snapshot-labs/actions/.github/workflows/create-sentry-release.yml@main
     secrets: inherit
     with:
       project: score-api
       target: ${{ matrix.target }}
+      package_manager: bun

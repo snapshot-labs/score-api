@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { formatUnits } from '@ethersproject/units';
 import { Multicaller } from '../../utils';
 
@@ -16,13 +15,15 @@ export async function strategy(
 ): Promise<Record<string, number>> {
   const blockTag = typeof snapshot === 'number' ? snapshot : 'latest';
 
-  const multi = new Multicaller(network, provider, singleStakingPoolAbi, { blockTag });
+  const multi = new Multicaller(network, provider, singleStakingPoolAbi, {
+    blockTag
+  });
 
   options.stakingPoolAddresses.forEach(stakingPoolAddress => {
-    addresses.forEach((address) =>
+    addresses.forEach(address =>
       multi.call(address, stakingPoolAddress, 'userInfo', [address])
     );
-  })
+  });
 
   const result: Record<string, any> = await multi.execute();
 

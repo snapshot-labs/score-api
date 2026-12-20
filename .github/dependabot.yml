@@ -5,13 +5,17 @@
 
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: 'bun'
+    directory: '/'
     schedule:
-      interval: "daily"
+      interval: 'daily'
     allow:
-      - dependency-name: "@snapshot-labs/*"
+      - dependency-name: '@snapshot-labs/*'
     groups:
       snapshot:
         patterns:
-          - "@snapshot-labs/*"
+          - '@snapshot-labs/*'
+  - package-ecosystem: 'docker'
+    directory: '/'
+    schedule:
+      interval: 'weekly'

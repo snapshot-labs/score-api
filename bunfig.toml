@@ -1,0 +1,10 @@
+[test]
+root = "test"
+preload = ["./test/setup.ts"]
+
+[fmt]
+singleQuote = true
+trailingComma = "none"
+arrowParens = "avoid"
+# Strategy READMEs are served as is by the API (`about`)
+ignorePatterns = ["src/**/*.md"]

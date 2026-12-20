@@ -26,9 +26,9 @@ src/strategies/strategies/my-new-strategy/
 ### 3. Test your strategy
 
 ```bash
-yarn test:strategy my-new-strategy
+bun run test:strategy my-new-strategy
 # To test with 500 addresses
-yarn test:strategy my-new-strategy 500
+bun run test:strategy my-new-strategy 500
 ```
 
 ## Adding a new validation
@@ -46,7 +46,7 @@ src/strategies/validations/my-new-validation/
 ### Test your validation
 
 ```bash
-yarn test:validation my-new-validation
+bun run test:validation my-new-validation
 ```
 
 ## Checklist for new strategies

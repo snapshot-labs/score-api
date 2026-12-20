@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, jest } from 'bun:test';
 import * as utils from '../../../../src/strategies/utils';
 import BasicValidation from '../../../../src/strategies/validations/basic';
 
@@ -584,7 +585,7 @@ describe('Basic Validation Integration Tests', () => {
         minScore: 1,
         strategies: [{ name: 'whitelist', params: { addresses: [author] } }]
       };
-      let getScoresDirectSpy: jest.SpyInstance;
+      let getScoresDirectSpy: jest.Mock<typeof utils.getScoresDirect>;
 
       beforeEach(() => {
         getScoresDirectSpy = jest

@@ -1,0 +1,93 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import"],
+  "jsPlugins": ["@stage-labs/config/oxlint/core"],
+  "categories": {
+    "correctness": "off"
+  },
+  "rules": {
+    "no-array-constructor": "error",
+    "no-eval": "error",
+    "no-unused-expressions": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^$",
+        "varsIgnorePattern": "^$",
+        "caughtErrorsIgnorePattern": "^$",
+        "destructuredArrayIgnorePattern": "^$",
+        "ignoreRestSiblings": false
+      }
+    ],
+    "curly": ["error", "multi-line", "consistent"],
+    "prefer-template": "error",
+    "import/no-duplicates": [
+      "error",
+      {
+        "prefer-inline": true
+      }
+    ],
+    "typescript/no-duplicate-enum-values": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-extra-non-null-assertion": "error",
+    "typescript/no-misused-new": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-non-null-asserted-optional-chain": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-this-alias": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-declaration-merging": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "typescript/no-wrapper-object-types": "error",
+    "typescript/prefer-as-const": "error",
+    "typescript/prefer-namespace-keyword": "error",
+    "typescript/triple-slash-reference": "error",
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "prefer": "no-type-imports"
+      }
+    ],
+    "sort-imports": [
+      "error",
+      {
+        "ignoreCase": true,
+        "ignoreDeclarationSort": true
+      }
+    ],
+    "core/no-restricted-syntax": [
+      "error",
+      {
+        "selector": "CatchClause > Identifier[name=/^(e|error)$/]",
+        "message": "Use err"
+      },
+      {
+        "selector": "Identifier[name=/^(e|evt)$/][typeAnnotation.typeAnnotation.typeName.name=/Event$/]",
+        "message": "Use event"
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": {
+        "no-var": "error",
+        "prefer-const": "error",
+        "prefer-rest-params": "error",
+        "prefer-spread": "error"
+      }
+    },
+    {
+      // Contributed strategies and validations: braces were never enforced, and
+      // oxlint flags their `Array(...Array(n))` that typescript-eslint allowed
+      "files": [
+        "src/strategies/strategies/*/**",
+        "src/strategies/validations/*/**"
+      ],
+      "rules": {
+        "curly": "off",
+        "no-array-constructor": "off"
+      }
+    }
+  ]
+}

@@ -1,12 +1,20 @@
-import { get, set } from './aws';
-import scores from './scores';
-import snapshot from './strategies';
-import { getCurrentBlockNum, sha256 } from './utils';
+import { beforeEach, describe, expect, it, jest, mock } from 'bun:test';
+import { get, set } from '../src/aws';
+import scores from '../src/scores';
+import snapshot from '../src/strategies';
+import { getCurrentBlockNum, sha256 } from '../src/utils';
 
-jest.mock('./utils');
-jest.mock('./aws');
-jest.mock('./strategies');
-jest.mock('./helpers/provider', () => ({ getProvider: jest.fn(() => ({})) }));
+mock.module('../src/utils', () => ({
+  getCurrentBlockNum: jest.fn(),
+  sha256: jest.fn()
+}));
+mock.module('../src/aws', () => ({ get: jest.fn(), set: jest.fn() }));
+mock.module('../src/strategies', () => ({
+  default: { utils: { getScoresDirect: jest.fn() } }
+}));
+mock.module('../src/helpers/provider', () => ({
+  getProvider: jest.fn(() => ({}))
+}));
 
 describe('scores function', () => {
   const mockArgs = {

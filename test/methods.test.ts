@@ -1,12 +1,19 @@
-import { getVp, validate } from './methods';
-import * as redisModule from './redis';
-import snapshot from './strategies';
-import { getCurrentBlockNum, sha256 } from './utils';
+import { beforeEach, describe, expect, it, jest, mock } from 'bun:test';
+import { getVp, validate } from '../src/methods';
+import * as redisModule from '../src/redis';
+import snapshot from '../src/strategies';
+import { getCurrentBlockNum, sha256 } from '../src/utils';
 
-jest.mock('./strategies');
-jest.mock('./utils');
-jest.mock('./redis', () => ({
-  __esModule: true,
+mock.module('../src/strategies', () => ({
+  default: { utils: { getVp: jest.fn() }, validations: {} }
+}));
+mock.module('../src/utils', () => ({
+  checkInvalidStrategies: jest.fn(),
+  getCurrentBlockNum: jest.fn(),
+  isAddressValid: jest.fn(),
+  sha256: jest.fn()
+}));
+mock.module('../src/redis', () => ({
   default: {
     hGetAll: jest.fn(),
     multi: jest.fn(() => ({
@@ -44,7 +51,7 @@ describe('getVp function', () => {
 
     expect(getCurrentBlockNum).not.toHaveBeenCalled();
     expect(params.snapshot).toBe('latest');
-    expect(result).toEqual({
+    expect(result).toEqual<unknown>({
       cache: false,
       result: votingPower
     });
@@ -64,7 +71,7 @@ describe('getVp function', () => {
     const result = await getVp(params);
 
     expect(getCurrentBlockNum).toHaveBeenCalledWith(1000, '1');
-    expect(result).toEqual({
+    expect(result).toEqual<unknown>({
       cache: false,
       result: { vp_state: 'pending', vp: 100 }
     });
@@ -81,7 +88,7 @@ describe('getVp function', () => {
 
     try {
       await getVp(params);
-      fail('Expected getVp to throw an error'); // This will fail the test if no error is thrown
+      expect.unreachable('Expected getVp to throw an error'); // This will fail the test if no error is thrown
     } catch (err) {
       expect(err).toMatch('something wrong with the strategies');
     }
@@ -112,7 +119,7 @@ describe('getVp function', () => {
       'testSpace',
       undefined
     );
-    expect(result).toEqual({
+    expect(result).toEqual<unknown>({
       cache: false,
       result: { vp_state: 'pending', vp: 100 }
     });
@@ -134,7 +141,7 @@ describe('getVp function', () => {
     const result = await getVp(params);
 
     expect(mockRedis.hGetAll).toHaveBeenCalled();
-    expect(result).toEqual({
+    expect(result).toEqual<unknown>({
       cache: true,
       result: cachedData
     });
@@ -181,7 +188,7 @@ describe('getVp function', () => {
     );
     expect(mockMulti.exec).toHaveBeenCalled();
 
-    expect(result).toEqual({
+    expect(result).toEqual<unknown>({
       cache: false,
       result: { vp_state: 'final', vp: 100, vp_by_strategy: '{}' }
     });
@@ -272,7 +279,7 @@ describe('validate', () => {
   it('throws an error if params.validation defined but not found in snapshot.validations', async () => {
     try {
       await validate({ ...mockedArgs, validation: 'notFoundValidation' });
-      fail('Expected validate to throw an error');
+      expect.unreachable('Expected validate to throw an error');
     } catch (err: any) {
       expect(err).toBe('Validation not found');
     }

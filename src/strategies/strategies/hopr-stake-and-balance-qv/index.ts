@@ -306,8 +306,8 @@ export async function strategy(
       calculateScore(
         options.useHoprOnMainnet ? resHoprOnMainnet[i] : BigNumber.from('0'),
         options.useHoprOnGnosis
-          ? subgraphTokenBalanceOnGnosis[adr.toLowerCase()] ??
-              BigNumber.from('0')
+          ? (subgraphTokenBalanceOnGnosis[adr.toLowerCase()] ??
+              BigNumber.from('0'))
           : BigNumber.from('0'),
         summedStakePerSafe[i],
         parseFloat(options.exponent ?? DEFAULT_FACTOR)

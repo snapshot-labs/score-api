@@ -1,21 +1,11 @@
 import snapshotjs from '@snapshot-labs/snapshot.js';
+import { describe, expect, it, jest } from 'bun:test';
 import fetch from 'cross-fetch';
 import snapshot from '../../../src/strategies';
 
-const args = process.argv
-  .slice(2)
-  .filter(
-    arg =>
-      !arg.startsWith('-') &&
-      !arg.includes('=') &&
-      !arg.includes('.ts') &&
-      !arg.includes('.js') &&
-      !arg.includes('/') &&
-      arg !== 'test' &&
-      arg !== 'jest'
-  );
-
-const validationArg = args[0] || 'basic';
+// Usage: bun run test:validation <validation-name>
+// The script passes its argument as VALIDATION
+const validationArg = process.env.VALIDATION || 'basic';
 
 const id = Object.keys(snapshot.validations).find(
   validation => validationArg === validation

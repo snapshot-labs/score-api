@@ -19,9 +19,10 @@ for (const dirName of dirs) {
 
     // Check if index file exists (either .ts or .js after compilation)
     if (existsSync(`${indexPath}.ts`) || existsSync(`${indexPath}.js`)) {
-      // Use require to dynamically load the module
+      // Use require to dynamically load the module, copied because the
+      // metadata is added below and Bun's module objects are read-only
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      strategies[dirName] = require(`./${dirName}`);
+      strategies[dirName] = { ...require(`./${dirName}`) };
     }
   } catch (err) {
     console.warn(`Failed to load strategy ${dirName}:`, err);
@@ -86,8 +87,9 @@ Object.keys(strategies).forEach(function (strategyName) {
     if (manifest.name) strategies[strategyName].name = manifest.name;
     if (manifest.author) strategies[strategyName].author = manifest.author;
     if (manifest.version) strategies[strategyName].version = manifest.version;
-    if (manifest.overriding)
+    if (manifest.overriding) {
       strategies[strategyName].dependOnOtherAddress = manifest.overriding;
+    }
   }
 });
 

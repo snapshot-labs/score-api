@@ -115,13 +115,13 @@ export async function strategy(
   return Object.fromEntries(
     shares.map((value, index) => {
       const formattedShares = +(
-        parseFloat(formatUnits(value.toString(), decimals)) * sharesWeight ?? 0
+        parseFloat(formatUnits(value.toString(), decimals)) * sharesWeight
       );
       const formattedBalance = +(
-        parseFloat(tokenBalances[index].toString()) * tokenWeight ?? 0
+        parseFloat(tokenBalances[index].toString()) * tokenWeight
       );
       const formattedMintable = +(
-        parseFloat(mintableHlxSums[index].toString()) * mintableWeight ?? 0
+        parseFloat(mintableHlxSums[index].toString()) * mintableWeight
       );
       const sum = formattedBalance + formattedShares + formattedMintable;
 

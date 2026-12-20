@@ -1,15 +1,19 @@
+import { describe, expect, it, jest, mock } from 'bun:test';
+
 const PUBLIC_KEY = 'p'.repeat(64);
 const mockLogReq = jest.fn();
 
-jest.mock('@snapshot-labs/keycard', () => ({
+mock.module('@snapshot-labs/keycard', () => ({
   Keycard: jest.fn(() => ({ configured: true, logReq: mockLogReq }))
 }));
 
 // Set first: the helper reads it when it loads
 process.env.PUBLIC_API_KEY = PUBLIC_KEY;
-const { checkKeycard } = jest.requireActual('./keycard');
 
 function run(apiKey?: string) {
+  // Loaded on first use, after the mock and the env above
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { checkKeycard } = require('../../src/helpers/keycard');
   const res = {
     locals: {},
     set: jest.fn(),

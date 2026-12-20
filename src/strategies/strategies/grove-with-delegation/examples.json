@@ -5,9 +5,7 @@
       "name": "grove-with-delegation",
       "params": {
         "symbol": "stGROVE",
-        "whitelistedDelegates": [
-          "0xE0B9B0d8F89a92142292408cE14FdAD195FD040f"
-        ]
+        "whitelistedDelegates": ["0xE0B9B0d8F89a92142292408cE14FdAD195FD040f"]
       }
     },
     "network": "1",

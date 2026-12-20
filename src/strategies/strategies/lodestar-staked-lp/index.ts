@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { getAddress } from '@ethersproject/address';
 import { formatUnits } from '@ethersproject/units';
 import { multicall, Multicaller } from '../../utils';
@@ -64,14 +63,14 @@ export async function strategy(
   const multi = new Multicaller(network, provider, abi, { blockTag });
 
   if (options.stakingPoolAddresses.length >= 10) {
-    throw new Error('Too many stake pool addresses provided.')
+    throw new Error('Too many stake pool addresses provided.');
   }
 
   options.stakingPoolAddresses.forEach(stakingPoolAddress => {
-    addresses.forEach((address) =>
+    addresses.forEach(address =>
       multi.call(address, stakingPoolAddress, 'userInfo', [address])
     );
-  })
+  });
 
   const result: Record<string, any> = await multi.execute();
 
@@ -82,5 +81,3 @@ export async function strategy(
     ])
   );
 }
-
-

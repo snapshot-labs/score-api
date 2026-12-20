@@ -8,8 +8,9 @@ jobs:
   test:
     strategy:
       matrix:
-        target: ['22']
+        target: ['26']
     uses: snapshot-labs/actions/.github/workflows/test.yml@main
     with:
       target: ${{ matrix.target }}
+      package_manager: bun
     secrets: inherit

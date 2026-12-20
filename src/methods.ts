@@ -82,8 +82,9 @@ export async function getVp(params: GetVpRequestParams): Promise<{
     }
   }
 
-  if (['1319'].includes(params.network) || disabled.includes(params.space))
+  if (['1319'].includes(params.network) || disabled.includes(params.space)) {
     throw 'something wrong with the strategies';
+  }
 
   const result = await snapshot.utils.getVp(
     params.address,
@@ -127,8 +128,9 @@ export async function validate(params: ValidateRequestParams): Promise<{
   result: boolean;
   cache: boolean;
 }> {
-  if (!params.validation || params.validation === 'any')
+  if (!params.validation || params.validation === 'any') {
     return { result: true, cache: false };
+  }
 
   if (!snapshot.validations[params.validation]) throw 'Validation not found';
 
