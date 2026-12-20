@@ -17,12 +17,12 @@ jobs:
       PR_TITLE: ${{ github.event.pull_request.title }}
 
     steps:
-    - uses: actions/checkout@v2.3.4
-    - uses: oven-sh/setup-bun@v2
-    - name: bun install and test strategy
-      run: |
-        bun install --frozen-lockfile
-        STRATEGY=$(echo $PR_TITLE | sed -e 's/.*\[\(.*\)\].*/\1/')
-        if [ -n "$STRATEGY" ]; then
-          bun run test:strategy $STRATEGY 500
-        fi
+      - uses: actions/checkout@v2.3.4
+      - uses: oven-sh/setup-bun@v2
+      - name: bun install and test strategy
+        run: |
+          bun install --frozen-lockfile
+          STRATEGY=$(echo $PR_TITLE | sed -e 's/.*\[\(.*\)\].*/\1/')
+          if [ -n "$STRATEGY" ]; then
+            bun run test:strategy $STRATEGY 500
+          fi

@@ -1,6 +1,6 @@
 config:
   target: http://localhost:8080
-  processor: "./processor.js"
+  processor: './processor.js'
   defaults:
     headers:
       Content-Type: application/json
@@ -17,10 +17,10 @@ config:
       name: Ramp down
 
 scenarios:
-  - beforeScenario: "getStrategies"
+  - beforeScenario: 'getStrategies'
     flow:
       - get:
           url: /api/strategies
           name: Get strategies
           headers:
-            cf-connecting-ip: "{{ ip }}"
+            cf-connecting-ip: '{{ ip }}'

@@ -43,9 +43,7 @@
           {
             "type": "uniswap-v3",
             "positionManager": "0x46A15B0b27311cedF172AB29E4f4766fbE7F4364",
-            "stakingContracts": [
-              "0x556B9306565093C855AEA9AE92A594704c2Cd59e"
-            ],
+            "stakingContracts": ["0x556B9306565093C855AEA9AE92A594704c2Cd59e"],
             "pools": [
               {
                 "address": "0xEeFF64823c63F87FA6539ea702ca71221329E7D8"

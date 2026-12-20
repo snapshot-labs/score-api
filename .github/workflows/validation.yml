@@ -17,20 +17,20 @@ jobs:
       PR_TITLE: ${{ github.event.pull_request.title }}
 
     steps:
-    - uses: actions/checkout@v2.3.4
+      - uses: actions/checkout@v2.3.4
 
-    - name: Create env file
-      run: |
-        touch .env
-        echo PASSPORT_API_KEY=${{ secrets.PASSPORT_API_KEY }}  >> .env
-        echo PASSPORT_SCORER_ID=${{ secrets.PASSPORT_SCORER_ID }}  >> .env
+      - name: Create env file
+        run: |
+          touch .env
+          echo PASSPORT_API_KEY=${{ secrets.PASSPORT_API_KEY }}  >> .env
+          echo PASSPORT_SCORER_ID=${{ secrets.PASSPORT_SCORER_ID }}  >> .env
 
-    - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@v2
 
-    - name: bun install and test validation
-      run: |
-        bun install --frozen-lockfile
-        VALIDATION=$(echo $PR_TITLE | sed -e 's/.*\[\(.*\)\].*/\1/')
-        if [ -n "$VALIDATION" ]; then
-          bun run test:validation $VALIDATION
-        fi
+      - name: bun install and test validation
+        run: |
+          bun install --frozen-lockfile
+          VALIDATION=$(echo $PR_TITLE | sed -e 's/.*\[\(.*\)\].*/\1/')
+          if [ -n "$VALIDATION" ]; then
+            bun run test:validation $VALIDATION
+          fi

@@ -68,8 +68,9 @@ router.post('/', async (req, res) => {
 
   const params = normalizeParams(rawParams);
 
-  if (params.space && disabled.includes(params.space))
+  if (params.space && disabled.includes(params.space)) {
     return rpcError(res, 429, 'too many requests', id);
+  }
 
   const methodFn = METHODS[method];
 
@@ -139,8 +140,9 @@ router.post('/api/scores', async (req, res) => {
     (disabled.includes(space) && !force) ||
     strategyNames.includes('pod-leader') ||
     strategies.length === 0
-  )
+  ) {
     return rpcError(res, 500, 'something wrong with the strategies', null);
+  }
 
   if (!addresses.every(address => isAddressValid(address, true))) {
     return rpcError(res, 400, INVALID_ADDRESS_MESSAGE, null);

@@ -18,7 +18,7 @@ services:
       context: .
       target: development
     ports:
-      - "3003:3003"
+      - '3003:3003'
     env_file:
       - .env
     volumes:

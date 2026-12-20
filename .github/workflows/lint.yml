@@ -14,3 +14,12 @@ jobs:
       target: ${{ matrix.target }}
       package_manager: bun
     secrets: inherit
+
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run fmt:check

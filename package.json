@@ -4,9 +4,13 @@
   "license": "MIT",
   "scripts": {
     "postinstall": "husky install",
-    "lint": "eslint src/ test/",
-    "lint:fix": "bun run lint --fix",
-    "typecheck": "tsc --noEmit",
+    "lint": "stage lint",
+    "lint:fix": "stage lint --fix",
+    "fmt": "stage fmt",
+    "fmt:check": "stage fmt --check",
+    "check": "stage check",
+    "knip": "stage knip",
+    "typecheck": "tsc --noEmit && stage check",
     "build": "tsc",
     "postbuild": "copyfiles -u 0 \"src/**/*.md\" build/ && copyfiles -u 0 \"src/**/*.json\" build/",
     "dev": "nodemon src/index.ts",
@@ -60,13 +64,14 @@
     "typescript": "~5.5.3"
   },
   "lint-staged": {
-    "*.{js,ts,json}": [
-      "bun run lint:fix"
-    ]
+    "*.{js,ts}": [
+      "bun run lint:fix",
+      "bun run fmt"
+    ],
+    "*.{json,md,toml,yml,yaml}": "bun run fmt"
   },
   "devDependencies": {
-    "@snapshot-labs/eslint-config": "^0.1.1",
-    "@snapshot-labs/prettier-config": "^0.1.0",
+    "@stage-labs/config": "0.1.0-beta.8",
     "@types/bun": "1.4.4",
     "@types/express": "^4.17.11",
     "@types/node": "^14.14.21",
@@ -74,12 +79,13 @@
     "dotenv-cli": "^7.2.1",
     "eslint": "^9.0.0",
     "husky": "^8.0.3",
+    "knip": "^6.57.0",
     "lint-staged": "^14.0.0",
-    "prettier": "^3.0.3",
+    "oxlint": "1.89.0",
+    "oxlint-tsgolint": "7.0.2005",
     "start-server-and-test": "^2.0.0",
     "supertest": "^6.3.3"
   },
-  "prettier": "@snapshot-labs/prettier-config",
   "engines": {
     "node": ">=22.6.0 <27"
   },

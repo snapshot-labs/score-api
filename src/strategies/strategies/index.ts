@@ -87,8 +87,9 @@ Object.keys(strategies).forEach(function (strategyName) {
     if (manifest.name) strategies[strategyName].name = manifest.name;
     if (manifest.author) strategies[strategyName].author = manifest.author;
     if (manifest.version) strategies[strategyName].version = manifest.version;
-    if (manifest.overriding)
+    if (manifest.overriding) {
       strategies[strategyName].dependOnOtherAddress = manifest.overriding;
+    }
   }
 });
 

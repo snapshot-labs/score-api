@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { formatUnits } from '@ethersproject/units';
 import { multicall, Multicaller } from '../../utils';
 
@@ -19,9 +18,9 @@ export async function strategy(
 
   const multi = new Multicaller(network, provider, abi, { blockTag });
 
-    addresses.forEach((address) =>
-      multi.call(address, options.stakingPoolAddress, 'userInfo', [address])
-    );
+  addresses.forEach(address =>
+    multi.call(address, options.stakingPoolAddress, 'userInfo', [address])
+  );
 
   const [[[getPricePerFullShare]]] = await Promise.all([
     multicall(
@@ -38,7 +37,8 @@ export async function strategy(
   return Object.fromEntries(
     Object.entries(result).map(([address, userInfo]) => [
       address,
-      parseFloat(formatUnits(userInfo.shares, options.decimals)) * parseFloat(formatUnits(getPricePerFullShare, options.decimals))
+      parseFloat(formatUnits(userInfo.shares, options.decimals)) *
+        parseFloat(formatUnits(getPricePerFullShare, options.decimals))
     ])
   );
 }
