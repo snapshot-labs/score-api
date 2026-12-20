@@ -1,5 +1,5 @@
 # Bun installs the dependencies, Node runs the app
-FROM oven/bun:1.4.4-alpine AS bun
+FROM oven/bun:1.4.5-alpine AS bun
 
 FROM node:26.15.1-alpine AS base
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
