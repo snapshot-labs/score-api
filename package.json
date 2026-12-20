@@ -84,7 +84,7 @@
   },
   "prettier": "@snapshot-labs/prettier-config",
   "engines": {
-    "node": ">=22.6.0"
+    "node": ">=22.6.0 <27"
   },
   "resolutions": {
     "@uniswap/v3-periphery": "1.4.1"
