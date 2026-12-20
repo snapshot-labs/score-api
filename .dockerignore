@@ -1,1 +1,7 @@
 node_modules
+.git
+.env
+build
+coverage
+coverage-unit
+test

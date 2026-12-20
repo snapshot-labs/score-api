@@ -1,9 +1,10 @@
 import { Interface } from '@ethersproject/abi';
+import { beforeEach, describe, expect, it, jest, mock } from 'bun:test';
 import { strategy } from '../../../src/strategies/strategies/voting-proxy';
 import { scoreWithVotingProxy } from '../../../src/strategies/strategies/voting-proxy/proxyScoring';
 import { getScoresDirect } from '../../../src/strategies/utils';
 
-jest.mock('../../../src/strategies/utils', () => ({
+mock.module('../../../src/strategies/utils', () => ({
   getScoresDirect: jest.fn()
 }));
 
@@ -25,7 +26,9 @@ type ProviderCallTx = { to: string; data: string };
 type ProviderCall = [ProviderCallTx, number | 'latest'];
 type SourceResult = string | 'failed' | 'malformed';
 
-const getScoresDirectMock = jest.mocked(getScoresDirect);
+const getScoresDirectMock = getScoresDirect as jest.Mock<
+  typeof getScoresDirect
+>;
 
 describe('voting-proxy scoring', () => {
   it('returns source voting power for a zero-vp proxy voter', async () => {
@@ -252,7 +255,7 @@ function createProvider(sourceResults: SourceResult[], error?: Error) {
   let resultIndex = 0;
 
   return {
-    call: jest.fn<Promise<string>, ProviderCall>(async ({ data }) => {
+    call: jest.fn(async (...[{ data }]: ProviderCall): Promise<string> => {
       if (error) throw error;
 
       const calls = aggregate3Interface.decodeFunctionData(

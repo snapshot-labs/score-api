@@ -1,3 +1,4 @@
+import { describe, expect, it, jest } from 'bun:test';
 import Validation from '../../../../src/strategies/validations/validation';
 
 class TestValidation extends Validation {}
@@ -127,7 +128,7 @@ describe('Validation', () => {
       );
       validation.hasInnerStrategies = false;
 
-      await expect(validation.validate()).resolves.not.toThrow();
+      await expect(validation.validate()).resolves.toBeBoolean();
     });
 
     it('should not throw error when hasInnerStrategies is true and strategies length is within limit', async () => {
@@ -140,7 +141,7 @@ describe('Validation', () => {
       );
       validation.hasInnerStrategies = true;
 
-      await expect(validation.validate()).resolves.not.toThrow();
+      await expect(validation.validate()).resolves.toBeBoolean();
     });
 
     it('should not throw error when hasInnerStrategies is true and strategies length equals limit', async () => {
@@ -153,7 +154,7 @@ describe('Validation', () => {
       );
       validation.hasInnerStrategies = true;
 
-      await expect(validation.validate()).resolves.not.toThrow();
+      await expect(validation.validate()).resolves.toBeBoolean();
     });
 
     it('should not throw error when hasInnerStrategies is true and strategies is undefined', async () => {
@@ -166,7 +167,7 @@ describe('Validation', () => {
       );
       validation.hasInnerStrategies = true;
 
-      await expect(validation.validate()).resolves.not.toThrow();
+      await expect(validation.validate()).resolves.toBeBoolean();
     });
 
     it('should not throw error when hasInnerStrategies is true and strategies is empty', async () => {
@@ -179,7 +180,7 @@ describe('Validation', () => {
       );
       validation.hasInnerStrategies = true;
 
-      await expect(validation.validate()).resolves.not.toThrow();
+      await expect(validation.validate()).resolves.toBeBoolean();
     });
   });
 
@@ -199,7 +200,7 @@ describe('Validation', () => {
       );
       validation.supportedProtocols = ['evm'];
 
-      await expect(validation.validate()).resolves.not.toThrow();
+      await expect(validation.validate()).resolves.toBeBoolean();
     });
 
     it('should not throw error for valid Starknet address when starknet protocol is supported', async () => {
@@ -212,7 +213,7 @@ describe('Validation', () => {
       );
       validation.supportedProtocols = ['starknet'];
 
-      await expect(validation.validate()).resolves.not.toThrow();
+      await expect(validation.validate()).resolves.toBeBoolean();
     });
 
     it('should not throw error for valid EVM address when both protocols are supported', async () => {
@@ -225,7 +226,7 @@ describe('Validation', () => {
       );
       validation.supportedProtocols = ['evm', 'starknet'];
 
-      await expect(validation.validate()).resolves.not.toThrow();
+      await expect(validation.validate()).resolves.toBeBoolean();
     });
 
     it('should not throw error for valid Starknet address when both protocols are supported', async () => {
@@ -238,7 +239,7 @@ describe('Validation', () => {
       );
       validation.supportedProtocols = ['evm', 'starknet'];
 
-      await expect(validation.validate()).resolves.not.toThrow();
+      await expect(validation.validate()).resolves.toBeBoolean();
     });
 
     it('should not throw error for valid EVM address when only starknet protocol is supported', async () => {
@@ -251,7 +252,7 @@ describe('Validation', () => {
       );
       validation.supportedProtocols = ['starknet'];
 
-      await expect(validation.validate()).resolves.not.toThrow();
+      await expect(validation.validate()).resolves.toBeBoolean();
     });
 
     it('should return false for valid Starknet address when only evm protocol is supported', async () => {

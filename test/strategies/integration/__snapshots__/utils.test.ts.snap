@@ -1,9 +1,9 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`utils getVp() should calculate VP for EVM address on evm protocol 1`] = `
-Object {
+{
   "vp": 21.55404462002206,
-  "vp_by_strategy": Array [
+  "vp_by_strategy": [
     0,
     9.998985610441185,
     11.506635026590818,
@@ -14,9 +14,9 @@ Object {
 `;
 
 exports[`utils getVp() should calculate VP for EVM address on mixed protocol 1`] = `
-Object {
+{
   "vp": 10.998985610441185,
-  "vp_by_strategy": Array [
+  "vp_by_strategy": [
     1,
     9.998985610441185,
   ],
@@ -24,21 +24,21 @@ Object {
 }
 `;
 
-exports[`utils getVp() should calculate VP for Starknet address on evm protocol 1`] = `
-Object {
-  "vp": 0,
-  "vp_by_strategy": Array [
+exports[`utils getVp() should calculate VP for Starknet address on mixed protocol 1`] = `
+{
+  "vp": 1,
+  "vp_by_strategy": [
+    1,
     0,
   ],
   "vp_state": "final",
 }
 `;
 
-exports[`utils getVp() should calculate VP for Starknet address on mixed protocol 1`] = `
-Object {
-  "vp": 1,
-  "vp_by_strategy": Array [
-    1,
+exports[`utils getVp() should calculate VP for Starknet address on evm protocol 1`] = `
+{
+  "vp": 0,
+  "vp_by_strategy": [
     0,
   ],
   "vp_state": "final",

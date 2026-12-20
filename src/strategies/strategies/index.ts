@@ -19,9 +19,10 @@ for (const dirName of dirs) {
 
     // Check if index file exists (either .ts or .js after compilation)
     if (existsSync(`${indexPath}.ts`) || existsSync(`${indexPath}.js`)) {
-      // Use require to dynamically load the module
+      // Use require to dynamically load the module, copied because the
+      // metadata is added below and Bun's module objects are read-only
       // eslint-disable-next-line @typescript-eslint/no-require-imports
-      strategies[dirName] = require(`./${dirName}`);
+      strategies[dirName] = { ...require(`./${dirName}`) };
     }
   } catch (err) {
     console.warn(`Failed to load strategy ${dirName}:`, err);

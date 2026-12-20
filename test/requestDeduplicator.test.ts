@@ -1,10 +1,11 @@
-import { requestDeduplicatorSize } from './metrics';
-import serve from './requestDeduplicator';
+import { beforeEach, describe, expect, it, jest, mock } from 'bun:test';
+import { requestDeduplicatorSize } from '../src/metrics';
+import serve from '../src/requestDeduplicator';
 
-jest.mock('./utils', () => ({
+mock.module('../src/utils', () => ({
   sha256: jest.fn(id => `hashed_${id}`)
 }));
-jest.mock('./metrics', () => ({
+mock.module('../src/metrics', () => ({
   requestDeduplicatorSize: {
     set: jest.fn()
   }
@@ -49,7 +50,7 @@ describe('serve function', () => {
 
     try {
       await serve(id, mockAction, []);
-      fail('Expected serve to throw an error');
+      expect.unreachable('Expected serve to throw an error');
     } catch (err: any) {
       expect(err.message).toBe('test error');
     }

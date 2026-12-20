@@ -5,20 +5,20 @@
   "scripts": {
     "postinstall": "husky install",
     "lint": "eslint src/ test/",
-    "lint:fix": "yarn lint --fix",
+    "lint:fix": "bun run lint --fix",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "postbuild": "copyfiles -u 0 \"src/**/*.md\" build/ && copyfiles -u 0 \"src/**/*.json\" build/",
     "dev": "nodemon src/index.ts",
     "start": "node build/src/index.js",
-    "test:unit": "jest --config=jest.config.unit.ts",
-    "test:unit:watch": "yarn test:unit --watch",
-    "test:strategy": "jest -i test/strategies/unit/strategy.test.ts --testTimeout=300000 --collectCoverage=false --config=jest.config.unit.ts",
-    "test:strategy:watch": "yarn test:strategy --watch",
-    "test:validation": "jest -i test/strategies/unit/validation.test.ts --testTimeout=300000 --collectCoverage=false --config=jest.config.unit.ts",
-    "start:test": "dotenv -e test/.env.test yarn dev",
-    "test": "PORT=3033 start-server-and-test 'yarn start:test' 3033 'dotenv -e test/.env.test jest --runInBand'",
-    "test:e2e": "PORT=3033 start-server-and-test 'yarn start:test' 3033 'dotenv -e test/.env.test jest --runInBand --collectCoverage=false test/e2e/'"
+    "test:unit": "bun test --isolate --path-ignore-patterns='test/e2e/**' --path-ignore-patterns='test/strategies/integration/**'",
+    "test:unit:watch": "bun run test:unit --watch",
+    "test:strategy": "sh -c 'STRATEGY=$1 ADDRESS_COUNT=$2 bun test --timeout=300000 ./test/strategies/unit/strategy.test.ts' --",
+    "test:strategy:watch": "sh -c 'STRATEGY=$1 ADDRESS_COUNT=$2 bun test --watch --timeout=300000 ./test/strategies/unit/strategy.test.ts' --",
+    "test:validation": "sh -c 'VALIDATION=$1 bun test --timeout=300000 ./test/strategies/unit/validation.test.ts' --",
+    "start:test": "dotenv -e test/.env.test bun run dev",
+    "test": "PORT=3033 start-server-and-test 'bun run start:test' 3033 'bun test --isolate --env-file=test/.env.test --path-ignore-patterns=test/strategies/unit/**'",
+    "test:e2e": "PORT=3033 start-server-and-test 'bun run start:test' 3033 'bun test --env-file=test/.env.test ./test/e2e'"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.18.0",
@@ -61,26 +61,23 @@
   },
   "lint-staged": {
     "*.{js,ts,json}": [
-      "yarn lint:fix"
+      "bun run lint:fix"
     ]
   },
   "devDependencies": {
     "@snapshot-labs/eslint-config": "^0.1.1",
     "@snapshot-labs/prettier-config": "^0.1.0",
+    "@types/bun": "1.4.4",
     "@types/express": "^4.17.11",
-    "@types/jest": "^29.5.3",
     "@types/node": "^14.14.21",
     "copyfiles": "^2.4.1",
     "dotenv-cli": "^7.2.1",
     "eslint": "^9.0.0",
     "husky": "^8.0.3",
-    "jest": "^28.0.0",
-    "jest-environment-node-single-context": "28",
     "lint-staged": "^14.0.0",
     "prettier": "^3.0.3",
     "start-server-and-test": "^2.0.0",
-    "supertest": "^6.3.3",
-    "ts-jest": "^28.0.0"
+    "supertest": "^6.3.3"
   },
   "prettier": "@snapshot-labs/prettier-config",
   "engines": {
@@ -88,5 +85,6 @@
   },
   "resolutions": {
     "@uniswap/v3-periphery": "1.4.1"
-  }
+  },
+  "packageManager": "bun@1.4.4"
 }

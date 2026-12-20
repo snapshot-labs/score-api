@@ -1,30 +1,31 @@
+import { beforeEach, describe, expect, it, jest, mock } from 'bun:test';
 import express from 'express';
 import request from 'supertest';
-import { INVALID_ADDRESS_MESSAGE } from './constants';
-import getStrategies from './helpers/strategies';
-import getValidations from './helpers/validations';
-import { getVp, validate, verifyGetVp } from './methods';
-import serve from './requestDeduplicator';
-import router from './rpc';
-import scores from './scores';
-import * as utils from './utils';
+import { INVALID_ADDRESS_MESSAGE } from '../src/constants';
+import getStrategies from '../src/helpers/strategies';
+import getValidations from '../src/helpers/validations';
+import { getVp, validate, verifyGetVp } from '../src/methods';
+import serve from '../src/requestDeduplicator';
+import scores from '../src/scores';
+import * as utils from '../src/utils';
 
-jest.mock('./methods', () => ({
+mock.module('../src/methods', () => ({
   getVp: jest.fn().mockResolvedValue({ result: {}, cache: false }),
   validate: jest.fn().mockResolvedValue(true),
   verifyGetVp: jest.fn(),
   verifyValidate: jest.fn(),
   disabledNetworks: ['1319']
 }));
-jest.mock('./scores', () =>
-  jest.fn().mockResolvedValue({ result: {}, cache: false })
-);
-jest.mock('./helpers/strategies', () => jest.fn());
-jest.mock('./helpers/validations', () => jest.fn());
-jest.mock('./requestDeduplicator', () =>
-  jest.fn().mockImplementation((id, fn, args) => fn(...args))
-);
-jest.mock('./utils', () => ({
+mock.module('../src/scores', () => ({
+  default: jest.fn().mockResolvedValue({ result: {}, cache: false })
+}));
+mock.module('../src/helpers/strategies', () => ({ default: jest.fn() }));
+mock.module('../src/helpers/validations', () => ({ default: jest.fn() }));
+mock.module('../src/requestDeduplicator', () => ({
+  default: jest.fn().mockImplementation((id, fn, args) => fn(...args))
+}));
+// Not mocked: sortObjectByParam
+mock.module('../src/utils', () => ({
   blockNumByNetwork: { 1: 123 },
   formatStrategies: jest.fn((network, strategies) => strategies),
   rpcSuccess: jest.fn(res => {
@@ -33,20 +34,20 @@ jest.mock('./utils', () => ({
   rpcError: jest.fn((res, code) => {
     res.send(code);
   }),
-  checkInvalidStrategies: jest.fn().mockReturnValue([]),
-  sortObjectByParam: jest.requireActual('./utils').sortObjectByParam
+  checkInvalidStrategies: jest.fn().mockReturnValue([])
 }));
 console.log = jest.fn();
 console.error = jest.fn();
 
 const app = express();
 app.use(express.json());
-app.use('/', router);
+// Loaded after the mocks: the router keeps the methods it gets when it loads
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+app.use('/', require('../src/rpc').default);
 
 describe('API Routes', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.resetModules();
   });
 
   describe('POST /', () => {

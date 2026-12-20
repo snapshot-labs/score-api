@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'bun:test';
 import { strategies, testConfig } from './fixtures/vp-fixtures';
 import { getVp } from '../../../src/strategies/utils';
 

@@ -14,7 +14,9 @@ services:
     restart: always
     entrypoint: redis-server --appendonly yes
   score-api:
-    build: .
+    build:
+      context: .
+      target: development
     ports:
       - "3003:3003"
     env_file:

@@ -1,26 +1,25 @@
-import getStrategies from './strategies';
-import { clone } from '../utils';
+import { describe, expect, it, jest, mock } from 'bun:test';
+import getStrategies from '../../src/helpers/strategies';
+import { clone } from '../../src/utils';
 
-jest.mock('../strategies', () => ({
-  strategies: {
-    gno: {
-      author: 'nginnever',
-      version: '0.1.1',
-      examples: null,
-      schema: null,
-      about: ''
+mock.module('../../src/strategies', () => ({
+  default: {
+    strategies: {
+      gno: {
+        author: 'nginnever',
+        version: '0.1.1',
+        examples: null,
+        schema: null,
+        about: ''
+      }
     }
   }
 }));
-jest.mock('../utils', () => ({
+mock.module('../../src/utils', () => ({
   clone: jest.fn(obj => obj)
 }));
 
 describe('getStrategies function', () => {
-  beforeEach(() => {
-    jest.resetModules();
-  });
-
   it('should clone and transform the snapshot strategies if cache is empty', async () => {
     (clone as jest.Mock).mockImplementationOnce(obj => obj);
 

@@ -1,4 +1,7 @@
-// Mock dependencies before importing the strategy
+import { beforeEach, describe, expect, it, jest, mock } from 'bun:test';
+import { strategy } from '../../../../src/strategies/strategies/evolabs-dao';
+
+// Mock dependencies of the strategy
 const mockMulticaller = {
   call: jest.fn(),
   execute: jest.fn()
@@ -6,15 +9,13 @@ const mockMulticaller = {
 
 const mockGetDelegations = jest.fn();
 
-jest.mock('../../utils', () => ({
+mock.module('../../../../src/strategies/utils', () => ({
   Multicaller: jest.fn().mockImplementation(() => mockMulticaller)
 }));
 
-jest.mock('../../utils/delegation', () => ({
+mock.module('../../../../src/strategies/utils/delegation', () => ({
   getDelegations: mockGetDelegations
 }));
-
-import { strategy } from './index';
 
 describe('evolabs-dao strategy', () => {
   const mockProvider = {

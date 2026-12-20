@@ -1,8 +1,8 @@
 import snapshot from '@snapshot-labs/snapshot.js';
-import { getProvider } from './provider';
+import { expect, it, jest, mock } from 'bun:test';
+import { getProvider } from '../../src/helpers/provider';
 
-jest.mock('@snapshot-labs/snapshot.js', () => ({
-  __esModule: true,
+mock.module('@snapshot-labs/snapshot.js', () => ({
   default: { utils: { getProvider: jest.fn() } }
 }));
 

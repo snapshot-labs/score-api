@@ -1,30 +1,16 @@
 import { performance } from 'perf_hooks';
 import snapshotjs from '@snapshot-labs/snapshot.js';
 import networks from '@snapshot-labs/snapshot.js/src/networks.json';
+import { describe, expect, it } from 'bun:test';
 import fetch from 'cross-fetch';
 import starknetAddresses from './addresses-starknet.json';
 import addresses from './addresses.json';
 import snapshot from '../../../src/strategies';
 
-jest.useFakeTimers({ advanceTimers: true, doNotFake: ['performance'] });
-
-// Get strategy name from command line arguments
-// Usage: yarn test:strategy <strategy-name> [address-count]
-const args = process.argv
-  .slice(2)
-  .filter(
-    arg =>
-      !arg.startsWith('-') &&
-      !arg.includes('=') &&
-      !arg.includes('.ts') &&
-      !arg.includes('.js') &&
-      !arg.includes('/') &&
-      arg !== 'test' &&
-      arg !== 'jest'
-  );
-
-const strategyArg = args[0] || 'erc20-balance-of';
-const moreArg = args[1];
+// Usage: bun run test:strategy <strategy-name> [address-count]
+// The script passes its arguments as STRATEGY and ADDRESS_COUNT
+const strategyArg = process.env.STRATEGY || 'erc20-balance-of';
+const moreArg = process.env.ADDRESS_COUNT;
 
 const strategy = Object.keys(snapshot.strategies).find(s => strategyArg == s);
 if (!strategy) throw 'Strategy not found';

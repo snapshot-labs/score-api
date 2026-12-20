@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'bun:test';
 import request from 'supertest';
 import { MAX_STRATEGIES } from '../../src/constants';
 

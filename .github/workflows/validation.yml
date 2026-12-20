@@ -25,10 +25,12 @@ jobs:
         echo PASSPORT_API_KEY=${{ secrets.PASSPORT_API_KEY }}  >> .env
         echo PASSPORT_SCORER_ID=${{ secrets.PASSPORT_SCORER_ID }}  >> .env
 
-    - name: yarn install and test validation
+    - uses: oven-sh/setup-bun@v2
+
+    - name: bun install and test validation
       run: |
-        yarn install --frozen-lockfile
+        bun install --frozen-lockfile
         VALIDATION=$(echo $PR_TITLE | sed -e 's/.*\[\(.*\)\].*/\1/')
         if [ -n "$VALIDATION" ]; then
-          yarn test:validation $VALIDATION
+          bun run test:validation $VALIDATION
         fi
