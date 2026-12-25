@@ -5,7 +5,7 @@ Voting power from staked STRK on Starknet with validator vote delegation, as set
 All contract state is read at the snapshot block:
 
 - Staking contract: `0x00ca1702e64c81d9a07b86bd2c540188d92a2c73cf5cc0e508d949015e7e84a7`
-- Registry: `0x07f82fa2624849d26e8a0a7a4eccaf70d611010aaa3dc76d434f5e55de5c2566`, deployed at block 18777012. Before that block nobody has a registry entry, so every pool goes to its validator.
+- Registry: `0x07f82fa2624849d26e8a0a7a4eccaf70d611010aaa3dc76d434f5e55de5c2566`, deployed at block 18777012. Before that block nobody has a registry entry, so every pool goes to its validator. Registry changes count from their own block: the 7-day notice of the SNIP is not applied.
 
 ## Rules
 
@@ -28,7 +28,7 @@ The strategy does not list all pool members. For each voter `X`:
 3. The stake of every member whose explicit delegatee is `X`, in every eligible pool.
 4. If `X` has no explicit delegatee, its stake in the pools of validators that declined default delegations.
 
-Registry entries are found from the registry events and then read at the block. STRK pools come from a list of `NewDelegationPool` events up to block 19900985 (`pools.ts`) plus the events after it. Events already read are kept in memory, so later calls only scan new blocks.
+Registry entries are found from the registry events and then read at the block. STRK pools come from a list of `NewDelegationPool` events up to block 19900985 (`pools.ts`) plus the events after it. Events already read are kept in memory, except for the last 100 blocks, so later calls only scan new blocks.
 
 ## Pool eligibility
 

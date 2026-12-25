@@ -6,6 +6,7 @@ import { Multicaller } from '../../utils';
 
 export const supportedProtocols = ['starknet'];
 
+const STARKNET_MAINNET = '0x534e5f4d41494e';
 const STAKING =
   '0x00ca1702e64c81d9a07b86bd2c540188d92a2c73cf5cc0e508d949015e7e84a7';
 const REGISTRY =
@@ -49,7 +50,9 @@ interface Event {
 }
 
 // Events already read, per network and filter, so later calls only scan the
-// new blocks
+// new blocks. The last blocks are read again each time: a node that lags
+// behind answers for them without their events instead of failing.
+const RESCANNED_BLOCKS = 100;
 const eventCache: Record<string, { toBlock: number; events: Event[] }> = {};
 
 async function getEvents(
@@ -78,11 +81,22 @@ async function getEvents(
       continuation_token
     });
     events.push(...(page.events as Event[]));
+    if (
+      page.continuation_token &&
+      page.continuation_token === continuation_token
+    ) {
+      throw new Error('getEvents repeated its continuation token');
+    }
     continuation_token = page.continuation_token;
   } while (continuation_token);
 
-  if (toBlock > (eventCache[cacheKey]?.toBlock ?? -1)) {
-    eventCache[cacheKey] = { toBlock, events };
+  const settled = toBlock - RESCANNED_BLOCKS;
+  // Another call may have scanned further meanwhile
+  if (settled > (eventCache[cacheKey] ?? cached).toBlock) {
+    eventCache[cacheKey] = {
+      toBlock: settled,
+      events: events.filter(event => event.block_number <= settled)
+    };
   }
   return events;
 }
@@ -95,6 +109,11 @@ export async function strategy(
   options: { symbol?: string },
   snapshot: 'latest' | number
 ): Promise<Record<string, number>> {
+  // The contracts and the pool list are mainnet ones
+  if (network !== STARKNET_MAINNET) {
+    throw new Error('strk-staked-delegation only supports Starknet mainnet');
+  }
+  if (addresses.length === 0) return {};
   const block =
     typeof snapshot === 'number' ? snapshot : await provider.getBlockNumber();
   const voters = addresses.map(toKey);
@@ -199,7 +218,8 @@ export async function strategy(
   };
   const isVoter = new Set(voters);
   for (const [address, { pool }] of Object.entries(state.stakers)) {
-    if (!pool) continue;
+    // Members of an empty pool have no stake in it
+    if (!pool || pool.amount === 0n) continue;
     const receiver = state.receivers[address] ?? address;
     // 2. Explicit delegators in a pool that goes to a voter by default
     if (isVoter.has(receiver) && !state.declined.has(address)) {

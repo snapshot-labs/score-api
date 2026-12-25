@@ -97,7 +97,7 @@ describe('strk-staked-delegation voting power', () => {
     expect(vp[M3]).toBe(0n);
   });
 
-  it('sends the own stake of a validator that delegated explicitly to its receiver', () => {
+  it('sends the own stake of a validator to itself even when it delegated explicitly', () => {
     // own 100 + pool A 20 (M6, the rest is explicit) + M5 from pool C.
     // Its own stake in pool B went to Y.
     expect(vpOf(state)[A]).toBe(129n);
