@@ -18,7 +18,6 @@ export default defineConfig({
       '@ethersproject/strings',
       '@ethersproject/wallet',
       '@spruceid/didkit-wasm-node',
-      'starknet',
       'ts-node',
       'tulons'
     ],
