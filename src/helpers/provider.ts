@@ -5,6 +5,7 @@ const broviderUrl = process.env.BROVIDER_URL || 'https://rpc.snapshot.org';
 export function getProvider(network: string | number) {
   return snapshot.utils.getProvider(network, {
     broviderUrl,
-    clientName: 'score-api'
+    // Keycard key of this service, so brovider knows the requests are ours
+    apiKey: process.env.KEYCARD_API_KEY
   });
 }

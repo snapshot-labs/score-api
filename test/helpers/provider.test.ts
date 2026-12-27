@@ -6,11 +6,13 @@ mock.module('@snapshot-labs/snapshot.js', () => ({
   default: { utils: { getProvider: jest.fn() } }
 }));
 
-it('attributes RPC traffic to score-api', () => {
+it('sends the Keycard key of score-api to brovider', () => {
+  process.env.KEYCARD_API_KEY = 'key';
   getProvider('1');
 
   expect(snapshot.utils.getProvider).toHaveBeenCalledWith('1', {
     broviderUrl: process.env.BROVIDER_URL || 'https://rpc.snapshot.org',
-    clientName: 'score-api'
+    apiKey: 'key'
   });
+  delete process.env.KEYCARD_API_KEY;
 });
