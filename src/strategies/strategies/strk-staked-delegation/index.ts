@@ -50,26 +50,35 @@ interface Event {
 }
 
 // Events already read, per network and filter, so later calls only scan the
-// new blocks. Only blocks accepted on L1 are kept: newer ones can still be
-// reorganized. The last blocks are read again each time too: a node that lags
-// behind answers for them without their events instead of failing.
-const RESCANNED_BLOCKS = 100;
+// new blocks. Only blocks accepted on L1 before the scan are kept: newer ones
+// can still be reorganized, and a node a few blocks behind answers without
+// their events instead of failing.
 const eventCache: Record<string, { toBlock: number; events: Event[] }> = {};
 
-// Newest block accepted on L1, or -1 (nothing is cached) if unknown.
-// starknet.js 6 has no `l1_accepted` tag, hence the raw request.
-async function getFinalBlock(provider: Pick<RpcProvider, 'fetch'>) {
+// Newest block known to be accepted on L1 (-1: none, so nothing is kept). It
+// is read in the background at most once a minute: it only matters to later
+// calls, so scores don't wait for it.
+const FINAL_BLOCK_TTL = 60_000;
+let finalBlock = -1;
+let finalBlockReadAt = 0;
+
+async function refreshFinalBlock(provider: Pick<RpcProvider, 'fetch'>) {
+  if (Date.now() - finalBlockReadAt < FINAL_BLOCK_TTL) return;
+  finalBlockReadAt = Date.now();
   try {
+    // starknet.js 6 has no `l1_accepted` tag, hence the raw request
     const res = await provider.fetch('starknet_getBlockWithTxHashes', {
       block_id: 'l1_accepted'
     });
     const { result } = await res.json();
-    return result?.status === 'ACCEPTED_ON_L1' &&
+    if (
+      result?.status === 'ACCEPTED_ON_L1' &&
       Number.isInteger(result.block_number)
-      ? (result.block_number as number)
-      : -1;
+    ) {
+      finalBlock = Math.max(finalBlock, result.block_number);
+    }
   } catch {
-    return -1;
+    // Keep the last known one, which stays final
   }
 }
 
@@ -79,8 +88,7 @@ async function getEvents(
   address: string,
   keys: string[][],
   fromBlock: number,
-  toBlock: number,
-  finalBlock: Promise<number>
+  toBlock: number
 ): Promise<Event[]> {
   const cacheKey = `${network}:${address}:${keys}`;
   const cached = eventCache[cacheKey] ?? { toBlock: fromBlock - 1, events: [] };
@@ -88,6 +96,7 @@ async function getEvents(
     return cached.events.filter(event => event.block_number <= toBlock);
   }
 
+  const settled = Math.min(toBlock, finalBlock);
   const events = [...cached.events];
   let continuation_token: string | undefined;
   do {
@@ -109,17 +118,13 @@ async function getEvents(
     continuation_token = page.continuation_token;
   } while (continuation_token);
 
-  // Not awaited: the scores must not wait for what only later calls use
-  void finalBlock.then(final => {
-    const settled = Math.min(toBlock - RESCANNED_BLOCKS, final);
-    // Another call may have scanned further meanwhile
-    if (settled > (eventCache[cacheKey] ?? cached).toBlock) {
-      eventCache[cacheKey] = {
-        toBlock: settled,
-        events: events.filter(event => event.block_number <= settled)
-      };
-    }
-  });
+  // Another call may have scanned further meanwhile
+  if (settled > (eventCache[cacheKey] ?? cached).toBlock) {
+    eventCache[cacheKey] = {
+      toBlock: settled,
+      events: events.filter(event => event.block_number <= settled)
+    };
+  }
   return events;
 }
 
@@ -139,21 +144,13 @@ export async function strategy(
   const block =
     typeof snapshot === 'number' ? snapshot : await provider.getBlockNumber();
   const voters = addresses.map(toKey);
+  void refreshFinalBlock(provider);
 
   // Who has used the registry (none before it was deployed) and every staker
   // with a STRK pool created by the block
-  const finalBlock = getFinalBlock(provider);
   const [registryEvents, newPoolEvents] = await Promise.all([
     block >= REGISTRY_DEPLOY_BLOCK
-      ? getEvents(
-          network,
-          provider,
-          REGISTRY,
-          [],
-          REGISTRY_DEPLOY_BLOCK,
-          block,
-          finalBlock
-        )
+      ? getEvents(network, provider, REGISTRY, [], REGISTRY_DEPLOY_BLOCK, block)
       : [],
     block > POOLS_CHECKPOINT
       ? getEvents(
@@ -162,8 +159,7 @@ export async function strategy(
           STAKING,
           [[NEW_DELEGATION_POOL], [], [], [STRK]],
           POOLS_CHECKPOINT + 1,
-          block,
-          finalBlock
+          block
         )
       : []
   ]);
