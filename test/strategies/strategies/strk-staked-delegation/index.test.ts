@@ -111,6 +111,16 @@ describe('strk-staked-delegation strategy', () => {
     expect(scans[1]).toBe(final + 1);
   });
 
+  it('does not wait for the L1 block', async () => {
+    const provider = {
+      fetch: () => new Promise(() => {}),
+      getEvents: async () => ({ events: [] })
+    };
+    expect(
+      await strategy('s', MAINNET, provider, ['0x1'], {}, 19_250_000)
+    ).toEqual({ '0x1': 0 });
+  });
+
   it('keeps no events when the L1 block is unknown', async () => {
     const block = 19_300_000;
     const scans: number[] = [];

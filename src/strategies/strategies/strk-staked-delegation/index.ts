@@ -109,14 +109,17 @@ async function getEvents(
     continuation_token = page.continuation_token;
   } while (continuation_token);
 
-  const settled = Math.min(toBlock - RESCANNED_BLOCKS, await finalBlock);
-  // Another call may have scanned further meanwhile
-  if (settled > (eventCache[cacheKey] ?? cached).toBlock) {
-    eventCache[cacheKey] = {
-      toBlock: settled,
-      events: events.filter(event => event.block_number <= settled)
-    };
-  }
+  // Not awaited: the scores must not wait for what only later calls use
+  void finalBlock.then(final => {
+    const settled = Math.min(toBlock - RESCANNED_BLOCKS, final);
+    // Another call may have scanned further meanwhile
+    if (settled > (eventCache[cacheKey] ?? cached).toBlock) {
+      eventCache[cacheKey] = {
+        toBlock: settled,
+        events: events.filter(event => event.block_number <= settled)
+      };
+    }
+  });
   return events;
 }
 
