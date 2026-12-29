@@ -26,6 +26,17 @@ const failingProvider = {
   getEvents: () => Promise.reject(new Error('no call expected'))
 };
 
+const delegated = (at: number, delegator: string) => ({
+  block_number: at,
+  keys: [DELEGATE_CHANGED, delegator]
+});
+// `fetch` of a node whose newest block accepted on L1 is `block`
+const finalAt = (block: number) => async () => ({
+  json: async () => ({
+    result: { status: 'ACCEPTED_ON_L1', block_number: block }
+  })
+});
+
 describe('strk-staked-delegation strategy', () => {
   it('rejects networks other than Starknet mainnet', async () => {
     await expect(
@@ -55,10 +66,6 @@ describe('strk-staked-delegation strategy', () => {
 
   it('reads the last blocks again, which a lagging node may have missed', async () => {
     const block = 19_100_000;
-    const delegated = (at: number, delegator: string) => ({
-      block_number: at,
-      keys: [DELEGATE_CHANGED, delegator]
-    });
     // The first answer misses the delegation at block - 10, the second has it
     const answers = [
       [delegated(block - 500, '0xd1')],
@@ -66,6 +73,7 @@ describe('strk-staked-delegation strategy', () => {
     ];
     const scans: number[] = [];
     const provider = {
+      fetch: finalAt(block),
       getEvents: async ({ from_block }) => {
         scans.push(from_block.block_number);
         return { events: answers[scans.length - 1] };
@@ -80,5 +88,43 @@ describe('strk-staked-delegation strategy', () => {
       .filter(([fn]) => fn === 'get_delegatee')
       .map(([, address]) => BigInt(address));
     expect(delegators).toEqual([0xd1n, 0xd1n, 0xd2n]);
+  });
+
+  it('only keeps events of blocks accepted on L1', async () => {
+    const block = 19_200_000;
+    const final = block - 2_000;
+    const scans: number[] = [];
+    const provider = {
+      fetch: finalAt(final),
+      getEvents: async ({ from_block }) => {
+        scans.push(from_block.block_number);
+        // A delegation after the L1 block, which a reorg could drop
+        return { events: [delegated(final + 1, '0xd3')] };
+      }
+    };
+    await strategy('s', MAINNET, provider, ['0x1'], {}, block);
+    await strategy('s', MAINNET, provider, ['0x1'], {}, block);
+
+    // The cache is shared with the tests above, so the first scan starts
+    // after their blocks
+    expect(scans).toHaveLength(2);
+    expect(scans[1]).toBe(final + 1);
+  });
+
+  it('keeps no events when the L1 block is unknown', async () => {
+    const block = 19_300_000;
+    const scans: number[] = [];
+    const provider = {
+      fetch: () => Promise.reject(new Error('node down')),
+      getEvents: async ({ from_block }) => {
+        scans.push(from_block.block_number);
+        return { events: [] };
+      }
+    };
+    await strategy('s', MAINNET, provider, ['0x1'], {}, block);
+    await strategy('s', MAINNET, provider, ['0x1'], {}, block);
+
+    expect(scans).toHaveLength(2);
+    expect(scans[1]).toBe(scans[0]);
   });
 });

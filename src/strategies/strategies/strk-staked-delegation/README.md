@@ -28,7 +28,7 @@ The strategy does not list all pool members. For each voter `X`:
 3. The stake of every member whose explicit delegatee is `X`, in every eligible pool.
 4. If `X` has no explicit delegatee, its stake in the pools of validators that declined default delegations.
 
-Registry entries are found from the registry events and then read at the block. STRK pools come from a list of `NewDelegationPool` events up to block 19900985 (`pools.ts`) plus the events after it. Events already read are kept in memory, except for the last 100 blocks, so later calls only scan new blocks.
+Registry entries are found from the registry events and then read at the block. STRK pools come from a list of `NewDelegationPool` events up to block 19900985 (`pools.ts`) plus the events after it. Events already read are kept in memory, only up to the newest block accepted on L1 (newer blocks can still be reorganized) and never the last 100 blocks, so later calls only scan new blocks.
 
 ## Pool eligibility
 
