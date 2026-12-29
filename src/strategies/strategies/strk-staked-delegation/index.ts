@@ -50,10 +50,37 @@ interface Event {
 }
 
 // Events already read, per network and filter, so later calls only scan the
-// new blocks. The last blocks are read again each time: a node that lags
-// behind answers for them without their events instead of failing.
-const RESCANNED_BLOCKS = 100;
+// new blocks. Only blocks accepted on L1 before the scan are kept: newer ones
+// can still be reorganized, and a node a few blocks behind answers without
+// their events instead of failing.
 const eventCache: Record<string, { toBlock: number; events: Event[] }> = {};
+
+// Newest block known to be accepted on L1 (-1: none, so nothing is kept). It
+// is read in the background at most once a minute: it only matters to later
+// calls, so scores don't wait for it.
+const FINAL_BLOCK_TTL = 60_000;
+let finalBlock = -1;
+let finalBlockReadAt = 0;
+
+async function refreshFinalBlock(provider: Pick<RpcProvider, 'fetch'>) {
+  if (Date.now() - finalBlockReadAt < FINAL_BLOCK_TTL) return;
+  finalBlockReadAt = Date.now();
+  try {
+    // starknet.js 6 has no `l1_accepted` tag, hence the raw request
+    const res = await provider.fetch('starknet_getBlockWithTxHashes', {
+      block_id: 'l1_accepted'
+    });
+    const { result } = await res.json();
+    if (
+      result?.status === 'ACCEPTED_ON_L1' &&
+      Number.isInteger(result.block_number)
+    ) {
+      finalBlock = Math.max(finalBlock, result.block_number);
+    }
+  } catch {
+    // Keep the last known one, which stays final
+  }
+}
 
 async function getEvents(
   network: string,
@@ -69,6 +96,7 @@ async function getEvents(
     return cached.events.filter(event => event.block_number <= toBlock);
   }
 
+  const settled = Math.min(toBlock, finalBlock);
   const events = [...cached.events];
   let continuation_token: string | undefined;
   do {
@@ -90,7 +118,6 @@ async function getEvents(
     continuation_token = page.continuation_token;
   } while (continuation_token);
 
-  const settled = toBlock - RESCANNED_BLOCKS;
   // Another call may have scanned further meanwhile
   if (settled > (eventCache[cacheKey] ?? cached).toBlock) {
     eventCache[cacheKey] = {
@@ -117,6 +144,7 @@ export async function strategy(
   const block =
     typeof snapshot === 'number' ? snapshot : await provider.getBlockNumber();
   const voters = addresses.map(toKey);
+  void refreshFinalBlock(provider);
 
   // Who has used the registry (none before it was deployed) and every staker
   // with a STRK pool created by the block
